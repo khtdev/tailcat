@@ -31,7 +31,10 @@ jobs:
           sudo mkdir -p /workspace && sudo chown $USER /workspace
           git -c advice.detachedHead=false worktree add /workspace fc8b3cb434acc84405e3d83437bcc5c36b71991a
           sudo mkdir -p /home/ubuntu && sudo chown $USER /home/ubuntu
-          (cd /workspace && GOMODCACHE=/home/ubuntu/go/pkg/mod go build -tags "$tags" -ldflags "-s -w" ./cmd/Jolcat && mv Jolcat.exe $GITHUB_WORKSPACE/out/store-identical.exe)
+          export GOMODCACHE=/home/ubuntu/go/pkg/mod
+          (cd /tmp && go mod download golang.org/toolchain@v0.0.1-go1.27.4.linux-amd64)
+          TCGO=$GOMODCACHE/golang.org/toolchain@v0.0.1-go1.27.4.linux-amd64/bin/go
+          (cd /workspace && git tag -l | xargs -r git tag -d && GOTOOLCHAIN=local $TCGO build -tags "$tags" -ldflags "-s -w" ./cmd/Jolcat && mv Jolcat.exe $GITHUB_WORKSPACE/out/store-identical.exe)
           sha256sum out/*.exe
           echo "7f6895a53a24ec7ada88ed7f08b39dfb9c0ea261decaf6e8c57204d2596c0865  out/store-identical.exe" | sha256sum -c -
         env:
