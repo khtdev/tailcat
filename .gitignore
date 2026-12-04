@@ -1,6 +1,6 @@
 # Built binaries.
-/tailcat
-/cmd/tailcat/tailcat
+/Jolcat
+/cmd/Jolcat/Jolcat
 
 # GoReleaser output.
 /dist

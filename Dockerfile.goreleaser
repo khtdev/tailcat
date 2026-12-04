@@ -1,6 +1,6 @@
 # This Dockerfile is used by GoReleaser to build the release container
 # image. It is not a conventional standalone Dockerfile: it expects
-# prebuilt tailcat binaries in per-platform subdirectories of the build
+# prebuilt Jolcat binaries in per-platform subdirectories of the build
 # context rather than building from source, so building it directly
 # from a repo checkout will not work. See .goreleaser.yaml and
 # RELEASING.md.
@@ -21,6 +21,6 @@
 FROM gcr.io/distroless/static-debian12:nonroot
 
 ARG TARGETPLATFORM
-COPY $TARGETPLATFORM/tailcat /usr/local/bin/tailcat
+COPY $TARGETPLATFORM/Jolcat /usr/local/bin/Jolcat
 
-ENTRYPOINT ["/usr/local/bin/tailcat"]
+ENTRYPOINT ["/usr/local/bin/Jolcat"]

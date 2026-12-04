@@ -4,8 +4,8 @@ version: 2
 
 builds:
   - id: tailcat
-    main: ./cmd/tailcat
-    binary: tailcat
+    main: ./cmd/Jolcat
+    binary: Jolcat
     env: &release_env
       - CGO_ENABLED=0
     ldflags: &release_ldflags
@@ -32,12 +32,12 @@ builds:
   # linux binaries above fail there with "unexpected e_type: 2". A
   # linux PIE doesn't work either: bionic rejects the TLS segment Go's
   # linker emits for GOOS=linux on arm64 as underaligned. GOOS=android
-  # fixes both and also compiles in cmd/tailcat/argvfix_termux.go.
+  # fixes both and also compiles in cmd/Jolcat/argvfix_termux.go.
   # Only arm64 builds without cgo; android/amd64 and android/arm need
   # the NDK. See issue #184.
   - id: tailcat-android
-    main: ./cmd/tailcat
-    binary: tailcat
+    main: ./cmd/Jolcat
+    binary: Jolcat
     env: *release_env
     ldflags: *release_ldflags
     flags: *release_flags

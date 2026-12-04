@@ -32,13 +32,13 @@
           pname = "tailcat";
           version = self.shortRev or "dev";
           src = self;
-          subPackages = [ "cmd/tailcat" ];
+          subPackages = [ "cmd/Jolcat" ];
           vendorHash = flakeHashes.vendor.sri;
           meta = {
             description = "netcat over Tailscale's data plane, without its control plane";
             homepage = "https://github.com/tailscale/tailcat";
             license = pkgs.lib.licenses.bsd3;
-            mainProgram = "tailcat";
+            mainProgram = "Jolcat";
           };
         };
 

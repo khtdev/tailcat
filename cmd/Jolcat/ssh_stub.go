@@ -18,12 +18,12 @@ func loadSSHAuthorizedKeys(context.Context, string) ([]string, error) {
 	return nil, errors.New("SSH support not compiled in")
 }
 
-// sshCommand returns a stub "tailcat ssh" subcommand that only
+// sshCommand returns a stub "Jolcat ssh" subcommand that only
 // reports that SSH support was omitted from this build.
 func sshCommand(parent *ff.FlagSet) *ff.Command {
 	return &ff.Command{
 		Name:      "ssh",
-		Usage:     "tailcat ssh",
+		Usage:     "Jolcat ssh",
 		ShortHelp: "(SSH support not included in this build)",
 		Flags:     ff.NewFlagSet("ssh").SetParent(parent),
 		Exec: func(ctx context.Context, args []string) error {
@@ -32,12 +32,12 @@ func sshCommand(parent *ff.FlagSet) *ff.Command {
 	}
 }
 
-// cpCommand returns a stub "tailcat cp" subcommand that only reports
+// cpCommand returns a stub "Jolcat cp" subcommand that only reports
 // that SSH support was omitted from this build.
 func cpCommand(parent *ff.FlagSet) *ff.Command {
 	return &ff.Command{
 		Name:      "cp",
-		Usage:     "tailcat cp",
+		Usage:     "Jolcat cp",
 		ShortHelp: "(SSH support not included in this build)",
 		Flags:     ff.NewFlagSet("cp").SetParent(parent),
 		Exec: func(ctx context.Context, args []string) error {
@@ -46,12 +46,12 @@ func cpCommand(parent *ff.FlagSet) *ff.Command {
 	}
 }
 
-// lsCommand returns a stub "tailcat ls" subcommand that only reports
+// lsCommand returns a stub "Jolcat ls" subcommand that only reports
 // that SSH support was omitted from this build.
 func lsCommand(parent *ff.FlagSet) *ff.Command {
 	return &ff.Command{
 		Name:      "ls",
-		Usage:     "tailcat ls",
+		Usage:     "Jolcat ls",
 		ShortHelp: "(SSH support not included in this build)",
 		Flags:     ff.NewFlagSet("ls").SetParent(parent),
 		Exec: func(ctx context.Context, args []string) error {

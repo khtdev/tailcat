@@ -63,7 +63,7 @@ func buildTailcat(t *testing.T) string {
 // buildTailcatBinary builds the release-tagged tailcat binary into
 // dir and initializes builtBin and builtBinDir.
 func buildTailcatBinary(dir string) error {
-	bin := filepath.Join(dir, "tailcat")
+	bin := filepath.Join(dir, "Jolcat")
 	if runtime.GOOS == "windows" {
 		bin += ".exe"
 	}
@@ -95,17 +95,17 @@ func buildTailcatBinary(dir string) error {
 	return nil
 }
 
-// TestVersionFlag verifies that "tailcat --version" works even though
+// TestVersionFlag verifies that "Jolcat --version" works even though
 // --version is not a registered flag; main special-cases it on parse
 // failure. The advertised interface is the version subcommand, but
-// nixpkgs' versionCheckHook runs "tailcat --version" and depends on
+// nixpkgs' versionCheckHook runs "Jolcat --version" and depends on
 // its exit status and output.
 func TestVersionFlag(t *testing.T) {
 	t.Parallel()
 	bin := buildTailcat(t)
 	out, err := exec.Command(bin, "--version").CombinedOutput()
 	if err != nil {
-		t.Fatalf("tailcat --version: %v\n%s", err, out)
+		t.Fatalf("Jolcat --version: %v\n%s", err, out)
 	}
 	if v := strings.TrimSpace(string(out)); v == "" || strings.Contains(v, "\n") {
 		t.Errorf("output = %q; want a single non-empty version line", out)

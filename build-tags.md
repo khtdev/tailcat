@@ -18,7 +18,7 @@ If you package tailcat from source (Homebrew, AUR, NixOS, etc.),
 build the same way the official releases are built:
 
 ```sh
-go build -tags "$(cat build-tags.txt)" -ldflags "-s -w" ./cmd/tailcat
+go build -tags "$(cat build-tags.txt)" -ldflags "-s -w" ./cmd/Jolcat
 ```
 
 The file is a single comma-separated line, usable directly as the
@@ -54,7 +54,7 @@ go run ./internal/buildtags/printtags
 ```
 
 Two more consumers use `ReleaseTags` directly and need no
-regeneration: the cmd/tailcat integration tests build the binary they
+regeneration: the cmd/Jolcat integration tests build the binary they
 test with it, so CI exercises exactly what releases ship, and the
 `release-tags` CI job cross-builds all release platforms with
 build-tags.txt.

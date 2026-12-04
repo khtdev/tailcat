@@ -146,7 +146,7 @@ func TestClassifySOCKSAddr(t *testing.T) {
 	}
 }
 
-// TestSOCKSClientKey verifies that "tailcat socks" presents the
+// TestSOCKSClientKey verifies that "Jolcat socks" presents the
 // --key client identity rather than a fresh ephemeral node key, by
 // connecting to a server that only allows that identity. Before this
 // test existed, socks mode ignored --key and could never reach a
@@ -229,7 +229,7 @@ func TestNormalizeListenAddrPort(t *testing.T) {
 	}
 }
 
-// TestDialSOCKSTarget exercises the SOCKS dialer used by "tailcat socks"
+// TestDialSOCKSTarget exercises the SOCKS dialer used by "Jolcat socks"
 // against a live server: UDP ASSOCIATE targets must ride the tailcat UDP
 // APIs (DialUDPPort/DialUDP) while TCP keeps using the TCP dialers.
 func TestDialSOCKSTarget(t *testing.T) {

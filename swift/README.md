@@ -162,7 +162,7 @@ swift run tailcat-demo genkey
 
 The demo prints a secret address for sharing when serving and secret key material
 for `genkey`; protect that output. Set `TAILCAT_VERBOSE=1` for Swift lifecycle logs.
-The demo interoperates with `go run ./cmd/tailcat <address> 7777` from the repo root.
+The demo interoperates with `go run ./cmd/Jolcat <address> 7777` from the repo root.
 
 ## iOS compilation
 

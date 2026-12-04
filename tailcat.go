@@ -3,7 +3,7 @@
 
 // Package tailcat implements a control-plane-free network pipe built on
 // Tailscale's data plane which provides encryption (WireGuard) and NAT traversal.
-// This is the library behind the "tailcat" CLI command (cmd/tailcat).
+// This is the library behind the "Jolcat" CLI command (cmd/Jolcat).
 //
 // A [Server] listens for incoming clients via a DERP relay. Clients discover
 // the server through a compact [Addr] (a tailcat address) that encodes the

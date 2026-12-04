@@ -32,17 +32,17 @@ const tailCatSSHEnabled = true
 
 const sshLongHelp = `Examples:
 
-	tailcat ssh <tc-addr>
-	tailcat ssh root@<tc-addr>
-	tailcat ssh <tc-addr> uptime
-	tailcat ssh example.com
-	tailcat ssh -p 2222 <tc-addr>
-	tailcat ssh -p 10.0.0.1:22 <tc-addr>
-	tailcat ssh -i ~/.ssh/id_work <tc-addr>
+	Jolcat ssh <tc-addr>
+	Jolcat ssh root@<tc-addr>
+	Jolcat ssh <tc-addr> uptime
+	Jolcat ssh example.com
+	Jolcat ssh -p 2222 <tc-addr>
+	Jolcat ssh -p 10.0.0.1:22 <tc-addr>
+	Jolcat ssh -i ~/.ssh/id_work <tc-addr>
 
 This execs the system ssh client with a ProxyCommand that runs
-tailcat itself, so ssh sees a normal (if oddly named) destination
-while the connection actually goes over tailcat to the server.
+Jolcat itself, so ssh sees a normal (if oddly named) destination
+while the connection actually goes over Jolcat to the server.
 Anything after the destination is passed through to ssh, like a
 remote command to run.
 A DNS name whose "tailcat=" TXT record holds a tailcat address works
@@ -51,7 +51,7 @@ as the destination too.
 A DNS TXT record is public, so a DNS-named destination is first
 probed the way a stranger would connect: with a freshly generated
 client key and no SSH credentials. If the server lets that stranger
-log in, tailcat refuses to connect, because anyone on the internet
+log in, Jolcat refuses to connect, because anyone on the internet
 who reads the TXT record could do the same. The
 --skip-dns-safety-check flag skips the probe, either to connect
 anyway or to save the probe's round trips.
@@ -64,7 +64,7 @@ The -i flag names the private key file to log in with. It is passed
 to ssh as -i, with IdentitiesOnly set so that ssh offers only that
 key, not the keys in ssh-agent or the default ~/.ssh files.`
 
-// sshCommand returns the "tailcat ssh" subcommand, with parent as the
+// sshCommand returns the "Jolcat ssh" subcommand, with parent as the
 // parent flag set for the global flags.
 func sshCommand(parent *ff.FlagSet) *ff.Command {
 	fs := ff.NewFlagSet("ssh").SetParent(parent)
@@ -73,7 +73,7 @@ func sshCommand(parent *ff.FlagSet) *ff.Command {
 	skipDNSCheck := fs.BoolLong("skip-dns-safety-check", "don't probe a DNS-named destination for whether its server gives SSH access to strangers (anyone who reads its public TXT record); skipping also saves the probe's round trips")
 	return &ff.Command{
 		Name:      "ssh",
-		Usage:     "tailcat ssh [-p <port|ip:port>] [-i <identity-file>] [user@]<tc-addr> [<command> [args...]]",
+		Usage:     "Jolcat ssh [-p <port|ip:port>] [-i <identity-file>] [user@]<tc-addr> [<command> [args...]]",
 		ShortHelp: "connect the system ssh client through a tailcat server",
 		LongHelp:  sshLongHelp,
 		Flags:     fs,
@@ -210,8 +210,8 @@ record can get a shell.
 If that's your server, stop running it now, and restart it only once
 it requires client authentication:
 
-  tailcat serve --allow=<client-nodekey> ...        (tunnel layer)
-  tailcat serve --ssh-authorized-keys=<keys> ssh    (SSH layer)
+  Jolcat serve --allow=<client-nodekey> ...        (tunnel layer)
+  Jolcat serve --ssh-authorized-keys=<keys> ssh    (SSH layer)
 
 Or, to connect anyway, re-run with --skip-dns-safety-check.`, dnsName)
 }

@@ -12,7 +12,7 @@ import (
 // TestPing verifies the ping subcommand against a plain server, which
 // survives disco pings because they never trip its
 // accept-one-TCP-connection stdout mode. The --until-direct form must
-// find a direct localhost path, the same mechanism "tailcat ping
+// find a direct localhost path, the same mechanism "Jolcat ping
 // --until-direct" users rely on to verify NAT traversal.
 func TestPing(t *testing.T) {
 	t.Parallel()

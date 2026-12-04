@@ -83,7 +83,8 @@ separate the two again. Use `-i` alone when piping through stdin.
 Build from source with a Go toolchain:
 
 ```sh
-$ go install github.com/tailscale/tailcat/cmd/tailcat@latest
+$ git clone https://github.com/khtdev/tailcat && cd tailcat
+$ go install ./cmd/Jolcat
 ```
 
 This works on any operating system Go supports. It's the only install
@@ -141,7 +142,7 @@ recommended tag list is checked in as
 so packagers (Homebrew, AUR, NixOS, etc.) can build the same way:
 
 ```sh
-$ go build -tags "$(cat build-tags.txt)" -ldflags "-s -w" ./cmd/tailcat
+$ go build -tags "$(cat build-tags.txt)" -ldflags "-s -w" ./cmd/Jolcat
 ```
 
 See [build-tags.md](./build-tags.md) for the details.

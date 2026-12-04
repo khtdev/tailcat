@@ -67,7 +67,7 @@ func TestCPRejectsInvalidAddr(t *testing.T) {
 	}
 }
 
-// TestRecvDropBox copies a file into a "tailcat recv" server and
+// TestRecvDropBox copies a file into a "Jolcat recv" server and
 // checks that it lands, that a second copy of another name works,
 // and that reading anything back is refused (write-only drop box).
 func TestRecvDropBox(t *testing.T) {
@@ -113,7 +113,7 @@ func TestRecvDropBox(t *testing.T) {
 }
 
 // TestCPRoundTrip copies a file to a read-write file server with
-// "tailcat cp" (which runs the system scp) and fetches it back.
+// "Jolcat cp" (which runs the system scp) and fetches it back.
 func TestCPRoundTrip(t *testing.T) {
 	t.Parallel()
 	if _, err := exec.LookPath("scp"); err != nil {

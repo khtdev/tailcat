@@ -15,7 +15,7 @@ import (
 	"github.com/peterbourgon/ff/v4"
 )
 
-// cpCommand returns the "tailcat cp" subcommand, with parent as the
+// cpCommand returns the "Jolcat cp" subcommand, with parent as the
 // parent flag set for the global flags.
 func cpCommand(parent *ff.FlagSet) *ff.Command {
 	fs := ff.NewFlagSet("cp").SetParent(parent)
@@ -25,7 +25,7 @@ func cpCommand(parent *ff.FlagSet) *ff.Command {
 	identityFile := fs.StringShort('i', "", "private key file to authenticate with; scp offers only this key")
 	return &ff.Command{
 		Name:      "cp",
-		Usage:     "tailcat cp [-r] [-p] [-i <identity-file>] <source>... <target>",
+		Usage:     "Jolcat cp [-r] [-p] [-i <identity-file>] <source>... <target>",
 		ShortHelp: "copy files to or from a tailcat server, using the system scp",
 		LongHelp:  cpLongHelp,
 		Flags:     fs,
@@ -36,22 +36,22 @@ func cpCommand(parent *ff.FlagSet) *ff.Command {
 }
 
 const cpLongHelp = `Remote paths are written <tc-addr>:[path], like scp's host:path.
-Paths are relative to the server's served directory ("tailcat serve
+Paths are relative to the server's served directory ("Jolcat serve
 files"), or to the remote home directory for a full SSH server
-("tailcat serve ssh" or "tailcat serve no-auth-ssh"). A DNS name with a "tailcat=" TXT
+("Jolcat serve ssh" or "Jolcat serve no-auth-ssh"). A DNS name with a "tailcat=" TXT
 record works in place of a tailcat address.
 
 Copy a file to a server, keeping its name, and fetch it back:
 
-	tailcat cp foo.txt <tc-addr>:
-	tailcat cp <tc-addr>:foo.txt copy.txt
+	Jolcat cp foo.txt <tc-addr>:
+	Jolcat cp <tc-addr>:foo.txt copy.txt
 
 Copy a directory tree to a directory the server offers read-write:
 
-	tailcat cp -r ./photos <tc-addr>:photos
+	Jolcat cp -r ./photos <tc-addr>:photos
 
 The actual copying is done by the system scp, with the connection
-routed through tailcat, so scp's progress display applies.`
+routed through Jolcat, so scp's progress display applies.`
 
 // clientCPMode runs the system scp with all remote arguments routed
 // through one tailcat server.
@@ -78,7 +78,7 @@ func clientCPMode(recursive, preserve bool, portOrIPPort, identityFile string, a
 		addr = host
 	}
 	if addr == "" {
-		return usagef("no remote <tc-addr>:path argument; nothing to copy through tailcat")
+		return usagef("no remote <tc-addr>:path argument; nothing to copy through Jolcat")
 	}
 	addr, _, err = validatedAddr(addr)
 	if err != nil {

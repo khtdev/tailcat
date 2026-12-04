@@ -71,7 +71,7 @@ func TestLocalDERPMode(t *testing.T) {
 
 // TestPipeMode runs the built tailcat binary in its two stdin/stdout
 // pipe modes against a local DERP server, emulating a pipeline like
-// "tailcat | tar -zx" on the server side and "tar -zc | tailcat
+// "Jolcat | tar -zx" on the server side and "tar -zc | Jolcat
 // <tc-addr>" on the client side. Both processes must exit on their own
 // once the client's stdin hits EOF: the server must see the client's
 // half-close as EOF, and the client must see the server's close (the

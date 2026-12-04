@@ -26,7 +26,7 @@ func forwardCommand(parent *ff.FlagSet) *ff.Command {
 	openBrowser := fs.BoolLong("open-browser", "open a web browser to the local listener once it's listening; requires exactly one port mapping")
 	return &ff.Command{
 		Name:      "forward",
-		Usage:     "tailcat forward [flags] <tc-addr> <[local:]remote-port|local-port:remote-ip:remote-port> [<...> ...]",
+		Usage:     "Jolcat forward [flags] <tc-addr> <[local:]remote-port|local-port:remote-ip:remote-port> [<...> ...]",
 		ShortHelp: "forward local TCP ports to a tailcat server",
 		LongHelp: `Listen on local TCP ports and forward connections to a tailcat server.
 
@@ -36,10 +36,10 @@ the operating system for a free port; each listener prints its address once
 it's listening. A mapping with a remote IP address and port requires the
 server to be running as an exit node. For example:
 
-	tailcat forward <tc-addr> 8080
-	tailcat forward --bind=0.0.0.0 <tc-addr> 18080:8080
-	tailcat forward <tc-addr> 0:8080
-	tailcat forward <tc-addr> 13306:192.168.1.10:3306`,
+	Jolcat forward <tc-addr> 8080
+	Jolcat forward --bind=0.0.0.0 <tc-addr> 18080:8080
+	Jolcat forward <tc-addr> 0:8080
+	Jolcat forward <tc-addr> 13306:192.168.1.10:3306`,
 		Flags: fs,
 		Exec: func(ctx context.Context, args []string) error {
 			var onListen func(net.Listener)

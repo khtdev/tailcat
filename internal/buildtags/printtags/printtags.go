@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Command printtags prints the build tag list for native builds of
-// cmd/tailcat. It regenerates the checked-in build-tags.txt file and
+// cmd/Jolcat. It regenerates the checked-in build-tags.txt file and
 // the -tags= line in .goreleaser.yaml, both of which a test in
 // internal/buildtags keeps in sync.
 package main

@@ -25,7 +25,7 @@ import (
 	"tailscale.com/types/logger"
 )
 
-const perfLongHelp = `Run a throughput and latency test against a "tailcat serve perf"
+const perfLongHelp = `Run a throughput and latency test against a "Jolcat serve perf"
 server, in the style of iperf. The client sends to the server by
 default; --reverse sends the other way and --bidir both ways at once.
 Progress prints every --interval, then a summary with both sides'
@@ -33,11 +33,11 @@ counts and, for UDP, loss, reordering, and jitter. Round trips over
 the test's control connection measure latency while the tunnel is
 loaded. Examples:
 
-	tailcat perf <tc-addr>
-	tailcat perf --reverse --time=30s <tc-addr>
-	tailcat perf --udp --bitrate=50M <tc-addr>
-	tailcat perf --parallel=4 --bytes=1G <tc-addr>
-	tailcat --json perf <tc-addr>
+	Jolcat perf <tc-addr>
+	Jolcat perf --reverse --time=30s <tc-addr>
+	Jolcat perf --udp --bitrate=50M <tc-addr>
+	Jolcat perf --parallel=4 --bytes=1G <tc-addr>
+	Jolcat --json perf <tc-addr>
 
 The test first waits for a direct (non-DERP) path, up to --timeout,
 and refuses to run through a DERP relay otherwise: a throughput test
@@ -61,7 +61,7 @@ func perfCommand(parent *ff.FlagSet) *ff.Command {
 	viaDERP := fs.BoolLong("via-derp", "run the test even if the path stays relayed through a DERP server, unless the relay is one of Tailscale's shared ones")
 	return &ff.Command{
 		Name:      "perf",
-		Usage:     "tailcat perf [flags] <tc-addr>",
+		Usage:     "Jolcat perf [flags] <tc-addr>",
 		ShortHelp: "measure throughput and latency to a server (iperf-like)",
 		LongHelp:  perfLongHelp,
 		Flags:     fs,
@@ -187,7 +187,7 @@ func probePath(ctx context.Context, cl *tailcat.Client) (pathInfo, error) {
 
 // waitForDirectPath pings the server until a pong arrives over a
 // direct path or timeout passes, returning the last path seen. Like
-// "tailcat ping --until-direct", the pings themselves drive path
+// "Jolcat ping --until-direct", the pings themselves drive path
 // discovery along.
 func waitForDirectPath(ctx context.Context, cl *tailcat.Client, timeout time.Duration) (pathInfo, error) {
 	deadline := time.Now().Add(timeout)

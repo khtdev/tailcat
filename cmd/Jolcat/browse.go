@@ -19,11 +19,11 @@ func browseCommand(parent *ff.FlagSet) *ff.Command {
 	fs := ff.NewFlagSet("browse").SetParent(parent)
 	return &ff.Command{
 		Name:      "browse",
-		Usage:     "tailcat browse <tc-addr>",
+		Usage:     "Jolcat browse <tc-addr>",
 		ShortHelp: "open a web browser to a tailcat server's port 80",
 		LongHelp: `Open a web browser to a tailcat server's port 80.
 
-This is an alias for "tailcat forward --open-browser <tc-addr> 0:80":
+This is an alias for "Jolcat forward --open-browser <tc-addr> 0:80":
 it opens http://127.0.0.1:<port>/ in a browser once the local listener
 is ready, then blocks, forwarding connections, until interrupted.`,
 		Flags: fs,
