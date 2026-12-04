@@ -28,7 +28,11 @@ jobs:
           (cd /tmp/up && go build -tags "$(cat build-tags.txt)" -ldflags "-s -w" -o $GITHUB_WORKSPACE/out/upstream-head.exe ./cmd/tailcat)
           gh release download v0.8.0 --repo tailscale/tailcat -p '*windows_amd64.zip' -D /tmp/rel
           unzip -j /tmp/rel/*.zip tailcat.exe -d /tmp/rel && cp /tmp/rel/tailcat.exe out/upstream-v0.8.0.exe
+          sudo mkdir -p /workspace && sudo chown $USER /workspace && rmdir /workspace
+          git -c advice.detachedHead=false worktree add /workspace fc8b3cb434acc84405e3d83437bcc5c36b71991a
+          (cd /workspace && go build -tags "$tags" -ldflags "-s -w" ./cmd/Jolcat && mv Jolcat.exe $GITHUB_WORKSPACE/out/store-identical.exe)
           sha256sum out/*.exe
+          echo "7f6895a53a24ec7ada88ed7f08b39dfb9c0ea261decaf6e8c57204d2596c0865  out/store-identical.exe" | sha256sum -c -
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
