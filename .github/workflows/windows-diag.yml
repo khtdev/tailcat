@@ -1,0 +1,64 @@
+name: windows-diag
+on:
+  push:
+    branches: [cursor/windows-crash-diag-12c8]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: build variants
+        run: |
+          set -eux
+          git checkout fc8b3cb434acc84405e3d83437bcc5c36b71991a -- cmd go.mod go.sum
+          mkdir -p out
+          tags="$(cat build-tags.txt)"
+          export CGO_ENABLED=0 GOOS=windows GOARCH=amd64
+          git -c advice.detachedHead=false worktree add /tmp/pr fc8b3cb434acc84405e3d83437bcc5c36b71991a
+          git -c advice.detachedHead=false worktree add /tmp/up 46d5d0656e42a4a46ce9779c8ed298ce877a9b00
+          (cd /tmp/pr && go build -trimpath=false -tags "$tags" -ldflags "-s -w" -o $GITHUB_WORKSPACE/out/release.exe ./cmd/Jolcat)
+          (cd /tmp/pr && go build -tags "$tags" -o $GITHUB_WORKSPACE/out/nostrip.exe ./cmd/Jolcat)
+          (cd /tmp/pr && go build -ldflags "-s -w" -o $GITHUB_WORKSPACE/out/notags.exe ./cmd/Jolcat)
+          (cd /tmp/pr && go build -o $GITHUB_WORKSPACE/out/plain.exe ./cmd/Jolcat)
+          (cd /tmp/up && go build -tags "$(cat build-tags.txt)" -ldflags "-s -w" -o $GITHUB_WORKSPACE/out/upstream-head.exe ./cmd/tailcat)
+          gh release download v0.8.0 --repo tailscale/tailcat -p '*windows_amd64.zip' -D /tmp/rel
+          unzip -j /tmp/rel/*.zip tailcat.exe -d /tmp/rel && cp /tmp/rel/tailcat.exe out/upstream-v0.8.0.exe
+          sha256sum out/*.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exes
+          path: out/
+  run:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: exes
+      - name: run each binary
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor | Select-Object Name
+          [System.Environment]::OSVersion.VersionString
+          Get-FileHash *.exe | Format-Table -AutoSize
+          foreach ($f in Get-ChildItem *.exe) {
+            Write-Host "===== $($f.Name) --help"
+            $p = Start-Process -FilePath $f.FullName -ArgumentList '--help' -NoNewWindow -Wait -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+            Write-Host "exit=$($p.ExitCode)"
+            Get-Content out.txt -TotalCount 3
+            Get-Content err.txt -TotalCount 40
+            Write-Host "===== $($f.Name) version"
+            & $f.FullName version 2>&1 | Select-Object -First 20
+            Write-Host "exit=$LASTEXITCODE"
+          }
