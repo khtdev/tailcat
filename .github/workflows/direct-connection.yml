@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
-      - run: go build -o /tmp/tailcat ./cmd/tailcat
+      - run: go build -o /tmp/Jolcat ./cmd/Jolcat
       - name: generate server and client keys
         id: gen
         # --fixed-region picks the DERP region nearest this runner now
@@ -51,8 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/keys
-          addr=$(/tmp/tailcat genkey --key=/tmp/keys/server.private.json --fixed-region)
-          client_pub=$(/tmp/tailcat genkey --client --key=/tmp/keys/client.private.json)
+          addr=$(/tmp/Jolcat genkey --key=/tmp/keys/server.private.json --fixed-region)
+          client_pub=$(/tmp/Jolcat genkey --client --key=/tmp/keys/client.private.json)
           echo "tailcat address: $addr"
           echo "client node key: $client_pub"
           {

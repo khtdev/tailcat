@@ -93,12 +93,12 @@ func getLogf() logger.Logf {
 	return logger.Discard
 }
 
-// newRootCommand builds the tailcat command tree. It must only be
+// newRootCommand builds the Jolcat command tree. It must only be
 // called once per process outside of tests, as it resets the
 // package-level flag value pointers.
 func newRootCommand() *ff.Command {
-	rootFS := ff.NewFlagSet("tailcat")
-	flagServe = rootFS.StringLong("serve", "", "comma-separated list of port numbers, port ranges, port mappings, Unix socket paths, or service names to serve; the same list the serve subcommand takes as arguments. Service names are: 'all' (serve all ports), 'exit-node' (run an exit node for all addresses), 'ssh' (public-key-authenticated SSH server; see serve's --ssh-authorized-keys flag), 'no-auth-ssh' (auth-free SSH server), 'files' (file server for SFTP clients; see serve's --files flag), 'exec' (run the command after -- for each connection, with the connection as its stdio), 'perf' (accept throughput tests from 'tailcat perf'). If empty, it accepts a single connection on any port, writes it to stdout, and exits.")
+	rootFS := ff.NewFlagSet("Jolcat")
+	flagServe = rootFS.StringLong("serve", "", "comma-separated list of port numbers, port ranges, port mappings, Unix socket paths, or service names to serve; the same list the serve subcommand takes as arguments. Service names are: 'all' (serve all ports), 'exit-node' (run an exit node for all addresses), 'ssh' (public-key-authenticated SSH server; see serve's --ssh-authorized-keys flag), 'no-auth-ssh' (auth-free SSH server), 'files' (file server for SFTP clients; see serve's --files flag), 'exec' (run the command after -- for each connection, with the connection as its stdio), 'perf' (accept throughput tests from 'Jolcat perf'). If empty, it accepts a single connection on any port, writes it to stdout, and exits.")
 	flagKey = rootFS.StringLong("key", "", "'new' for an ephemeral key. If empty, the default saved key is used if it exists ('default' in server mode, 'client-default' in client modes; see genkey), else an ephemeral key. Otherwise the path to a *.private.json or a name like 'foo' to read it from $CONFIG/tailcat/keys/foo.private.json")
 	flagVerbose = rootFS.BoolLong("verbose", "be verbose")
 	flagJSON = rootFS.BoolLong("json", "in server mode, write {\"listenAddr\": ...} JSON to stdout; with perf, write the results as JSON")
@@ -115,7 +115,7 @@ func newRootCommand() *ff.Command {
 	flagLog = serveFS.BoolLong("log", "log an access record to stderr for each client that connects or is refused and each TCP connection or UDP flow it opens: the client's public key, the port or service reached, and whether it arrived directly or over a relay. Unlike --verbose, which turns on the library's debug logging, this logs only these events, tagged [peer] and [conn].")
 
 	recvFS := ff.NewFlagSet("recv").SetParent(serveFS)
-	flagRecvAcceptDirs := recvFS.BoolLong("accept-dirs", "accept directory trees (tailcat cp -r), keeping requested file names when available. The trade-off: senders can then make and stat directories and learn whether some names already exist in the drop box. The default flat mode reveals nothing about existing files, but accepts only single files, each saved under a server-chosen unique name.")
+	flagRecvAcceptDirs := recvFS.BoolLong("accept-dirs", "accept directory trees (Jolcat cp -r), keeping requested file names when available. The trade-off: senders can then make and stat directories and learn whether some names already exist in the drop box. The default flat mode reveals nothing about existing files, but accepts only single files, each saved under a server-chosen unique name.")
 
 	pingFS := ff.NewFlagSet("ping").SetParent(rootFS)
 	pingUntilDirect := pingFS.BoolLong("until-direct", "keep pinging until a pong arrives over a direct (non-DERP) path; exit non-zero if that doesn't happen before --timeout")
@@ -140,16 +140,16 @@ func newRootCommand() *ff.Command {
 	genkeyPSK = genkeyFS.BoolLongDefault("psk", true, "include a WireGuard pre-shared key in the generated server key and tailcat address (recommended). Set false only for shorter addresses and compatibility with tailcat clients v0.5.0 and earlier; this weakens security.")
 
 	return &ff.Command{
-		Name:      "tailcat",
-		Usage:     "tailcat [flags] [<subcommand> [flags]] [args...]",
+		Name:      "Jolcat",
+		Usage:     "Jolcat [flags] [<subcommand> [flags]] [args...]",
 		ShortHelp: "securely pipe or serve network connections over Tailscale's data plane (WireGuard®, NAT traversal), without Tailscale's control plane (central server, accounts)",
 		LongHelp:  rootLongHelp,
 		Flags:     rootFS,
 		Subcommands: []*ff.Command{
 			{
 				Name:      "serve",
-				Usage:     "tailcat serve [flags] [<port,service,...> ...] [-- <command> [args...]]",
-				ShortHelp: "run a server (the default when tailcat is run with no arguments)",
+				Usage:     "Jolcat serve [flags] [<port,service,...> ...] [-- <command> [args...]]",
+				ShortHelp: "run a server (the default when Jolcat is run with no arguments)",
 				LongHelp:  serveLongHelp,
 				Flags:     serveFS,
 				Exec: func(ctx context.Context, args []string) error {
@@ -167,7 +167,7 @@ func newRootCommand() *ff.Command {
 			},
 			{
 				Name:      "ping",
-				Usage:     "tailcat ping [--until-direct] [--timeout=10s] <tc-addr>",
+				Usage:     "Jolcat ping [--until-direct] [--timeout=10s] <tc-addr>",
 				ShortHelp: "ping a server, reporting DERP or direct paths",
 				LongHelp:  pingLongHelp,
 				Flags:     pingFS,
@@ -178,7 +178,7 @@ func newRootCommand() *ff.Command {
 			perfCommand(rootFS),
 			{
 				Name:      "socks",
-				Usage:     "tailcat socks [--listen=<addr:port>] [<tc-addr>] [<cmd> [args...]]",
+				Usage:     "Jolcat socks [--listen=<addr:port>] [<tc-addr>] [<cmd> [args...]]",
 				ShortHelp: "run a SOCKS5 proxy that dials tailcat servers",
 				LongHelp:  socksLongHelp,
 				Flags:     socksFS,
@@ -188,7 +188,7 @@ func newRootCommand() *ff.Command {
 			},
 			{
 				Name:      "recv",
-				Usage:     "tailcat recv [flags] [<dir>]",
+				Usage:     "Jolcat recv [flags] [<dir>]",
 				ShortHelp: "receive files: serve a directory as a write-only drop box",
 				LongHelp:  recvLongHelp,
 				Flags:     recvFS,
@@ -219,7 +219,7 @@ func newRootCommand() *ff.Command {
 			browseCommand(rootFS),
 			{
 				Name:      "parse",
-				Usage:     "tailcat parse <tc-addr>",
+				Usage:     "Jolcat parse <tc-addr>",
 				ShortHelp: "decode a tailcat address and print its fields as JSON",
 				Exec: func(ctx context.Context, args []string) error {
 					return clientParseMode(args)
@@ -227,7 +227,7 @@ func newRootCommand() *ff.Command {
 			},
 			{
 				Name:      "resolve",
-				Usage:     "tailcat resolve <tc-addr>",
+				Usage:     "Jolcat resolve <tc-addr>",
 				ShortHelp: "expand a short tailcat address to embed its DERP server info",
 				Exec: func(ctx context.Context, args []string) error {
 					return clientResolveMode(args)
@@ -235,7 +235,7 @@ func newRootCommand() *ff.Command {
 			},
 			{
 				Name:      "genkey",
-				Usage:     "tailcat genkey --key=<name> [--client] [--force] [--list] [--delete]",
+				Usage:     "Jolcat genkey --key=<name> [--client] [--force] [--list] [--delete]",
 				ShortHelp: "generate, list, or delete saved keys",
 				LongHelp:  genkeyLongHelp,
 				Flags:     genkeyFS,
@@ -245,7 +245,7 @@ func newRootCommand() *ff.Command {
 			},
 			{
 				Name:      "printpub",
-				Usage:     "tailcat printpub",
+				Usage:     "Jolcat printpub",
 				ShortHelp: "print the public key of the client key that would be used",
 				Exec: func(ctx context.Context, args []string) error {
 					fmt.Println(clientKey().Public().String())
@@ -254,8 +254,8 @@ func newRootCommand() *ff.Command {
 			},
 			{
 				Name:      "version",
-				Usage:     "tailcat version",
-				ShortHelp: "print the tailcat version",
+				Usage:     "Jolcat version",
+				ShortHelp: "print the Jolcat version",
 				Exec: func(ctx context.Context, args []string) error {
 					fmt.Println(versionString())
 					return nil
@@ -263,7 +263,7 @@ func newRootCommand() *ff.Command {
 			},
 			{
 				Name:      "readme",
-				Usage:     "tailcat readme",
+				Usage:     "Jolcat readme",
 				ShortHelp: "print the tailcat README (documentation with usage examples)",
 				Exec: func(ctx context.Context, args []string) error {
 					os.Stdout.WriteString(tailcat.README)
@@ -301,45 +301,45 @@ func newRootCommand() *ff.Command {
 
 const rootLongHelp = `Server mode, accept one connection (any port), write to stdout:
 
-	tailcat
+	Jolcat
 
-Server mode, given ports (see "tailcat serve --help" for more):
+Server mode, given ports (see "Jolcat serve --help" for more):
 
-	tailcat serve 22,80,443,8000-8999
+	Jolcat serve 22,80,443,8000-8999
 
 Server mode, all ports:
 
-	tailcat serve all
+	Jolcat serve all
 
 Server mode, certain ports and auth-free SSH:
 
-	tailcat serve 80,no-auth-ssh
+	Jolcat serve 80,no-auth-ssh
 
 Server mode, SSH requiring an authorized public key:
 
-	tailcat serve --ssh-authorized-keys=alice@github ssh
+	Jolcat serve --ssh-authorized-keys=alice@github ssh
 
 Server mode, exit node (clients can reach the server's whole network):
 
-	tailcat serve exit-node
+	Jolcat serve exit-node
 
 Server mode, receive files into a directory (a write-only drop box
-served to "tailcat cp"; see also serve's files service):
+served to "Jolcat cp"; see also serve's files service):
 
-	tailcat recv ~/inbox
+	Jolcat recv ~/inbox
 
 Client mode, to default port 1 for stdin/stdout pipe:
 
-	echo hello | tailcat <tc-addr>
+	echo hello | Jolcat <tc-addr>
 
 Client mode to an explicit port:
 
-	echo "GET / HTTP/1.1..." | tailcat <tc-addr> 80
+	echo "GET / HTTP/1.1..." | Jolcat <tc-addr> 80
 
 Anywhere a <tc-addr> argument is accepted, a DNS name whose
 "tailcat=" TXT record contains one may be used instead:
 
-	tailcat ssh example.com
+	Jolcat ssh example.com
 
 But beware: a tailcat address is normally a secret, and a DNS TXT
 record is public, so a server named in DNS must authenticate its
@@ -351,77 +351,77 @@ Client mode, ping. Each pong reports whether it arrived via a DERP
 relay or a direct path. --until-direct keeps pinging (bounded by
 --timeout, default 10s) until a direct path works:
 
-	tailcat ping <tc-addr>
-	tailcat ping --until-direct <tc-addr>
+	Jolcat ping <tc-addr>
+	Jolcat ping --until-direct <tc-addr>
 
 Client mode, ssh:
 
-	tailcat ssh [user@]<tc-addr>
-	tailcat ssh [user@]<tc-addr> <command> [args...]
+	Jolcat ssh [user@]<tc-addr>
+	Jolcat ssh [user@]<tc-addr> <command> [args...]
 
 Client mode, ssh to specific IP:port via the tailcat address's exit node:
 
-	tailcat ssh -p 10.0.0.1:22 <tc-addr>
+	Jolcat ssh -p 10.0.0.1:22 <tc-addr>
 
-Client mode, copy files to or from a server (see "tailcat cp --help"
+Client mode, copy files to or from a server (see "Jolcat cp --help"
 and serve's files service):
 
-	tailcat cp foo.txt <tc-addr>:
-	tailcat cp -r <tc-addr>:dir ./dir
+	Jolcat cp foo.txt <tc-addr>:
+	Jolcat cp -r <tc-addr>:dir ./dir
 
 Client mode, list the files a server offers:
 
-	tailcat ls [-l] <tc-addr>[:path]
+	Jolcat ls [-l] <tc-addr>[:path]
 
 Client mode, forward local TCP ports to a tailcat server:
 
-	tailcat forward [--bind=<addr>] <tc-addr> <[local:]remote> ...
+	Jolcat forward [--bind=<addr>] <tc-addr> <[local:]remote> ...
 
 Client mode, run an ephemeral SOCKS5 proxy and pass its address
 as 'all_proxy' environment variable to a child process. Destination
 hostnames that are themselves tailcat addresses are dialed as tailcat
 servers, so the <tc-addr> argument is optional:
 
-	tailcat socks [--listen=<addr:port>] [<tc-addr>] [<cmd> [args...]]
-	tailcat socks <tc-addr> curl http://server.tailcat:8081/
-	tailcat socks curl http://<tc-addr>:8081/
+	Jolcat socks [--listen=<addr:port>] [<tc-addr>] [<cmd> [args...]]
+	Jolcat socks <tc-addr> curl http://server.tailcat:8081/
+	Jolcat socks curl http://<tc-addr>:8081/
 
 With no <cmd>, the SOCKS5 proxy server runs by itself and prints
 its address.
 
 Parse a tailcat address and print its encoded fields as JSON:
 
-	tailcat parse <tc-addr>
+	Jolcat parse <tc-addr>
 
 Resolve a short tailcat address into a longer self-contained one with
 embedded DERP server info (see also serve's --full-address flag):
 
-	tailcat resolve <tc-addr>
+	Jolcat resolve <tc-addr>
 
 Print the public key of the client key that would be used (see --key):
 
-	tailcat printpub
+	Jolcat printpub
 
 Generate and save a persistent server key and print its tailcat address
-(run "tailcat genkey --help" for its flags). The key name "default"
+(run "Jolcat genkey --help" for its flags). The key name "default"
 is magic: server mode uses it automatically once it exists:
 
-	tailcat genkey --key=default
+	Jolcat genkey --key=default
 
 Generate and save a persistent client key and print its public key,
 for use in a server's --allow list. Client modes automatically use
 the key named "client-default" when it exists:
 
-	tailcat genkey --client --key=client-default
+	Jolcat genkey --client --key=client-default
 
 List or delete saved keys:
 
-	tailcat genkey --list
-	tailcat genkey --delete --key=<name>
+	Jolcat genkey --list
+	Jolcat genkey --delete --key=<name>
 
 Print the full documentation (the project README) with more examples:
 
-	tailcat readme
+	Jolcat readme
 
 Environment:
 
@@ -432,8 +432,8 @@ Environment:
 	TAILCAT_DERPMAP_URL: the default value of the --derpmap-url flag.`
 
 const serveLongHelp = `Run a tailcat server, printing its tailcat address for clients to
-connect to. Running tailcat with no arguments is the same as running
-"tailcat serve" with no arguments.
+connect to. Running Jolcat with no arguments is the same as running
+"Jolcat serve" with no arguments.
 
 The arguments are port numbers, port ranges, port mappings, Unix
 socket paths, and service names, either as separate arguments or
@@ -445,8 +445,8 @@ for IPv6), or to a Unix-domain socket ("8022:/run/app.sock").
 
 An argument starting with "/" or "unix:" is a Unix-domain socket
 ("unix:" also allows a relative path). Without a port, it serves every
-port not otherwise served, including the default port that "tailcat
-<tc-addr>" connects to, so "tailcat serve /run/app.sock" needs no port
+port not otherwise served, including the default port that "Jolcat
+<tc-addr>" connects to, so "Jolcat serve /run/app.sock" needs no port
 number at all. The server checks that each socket exists at startup.
 Service names are:
 
@@ -465,7 +465,7 @@ Service names are:
 	             the connection as the command's stdin and stdout
 	             (like inetd); its stderr is the server's
 	perf         accept throughput and latency tests from
-	             "tailcat perf", on TCP and UDP port 5201
+	             "Jolcat perf", on TCP and UDP port 5201
 
 With no arguments, the server accepts a single connection on any
 port, writes it to stdout, and exits.
@@ -485,68 +485,68 @@ Flags must come before the port and service arguments.
 
 Accept one connection, write it to stdout:
 
-	tailcat serve
+	Jolcat serve
 
 Serve some ports:
 
-	tailcat serve 22,80,443,8000-8999
+	Jolcat serve 22,80,443,8000-8999
 
 Serve all ports:
 
-	tailcat serve all
+	Jolcat serve all
 
 Serve port 5555, proxied to port 5555 on another machine on the
 server's network:
 
-	tailcat serve 5555:10.2.200.213:5555
+	Jolcat serve 5555:10.2.200.213:5555
 
 Serve a port and the auth-free SSH server:
 
-	tailcat serve 80,no-auth-ssh
+	Jolcat serve 80,no-auth-ssh
 
 Serve SSH, trusting public keys fetched from GitHub at startup:
 
-	tailcat serve --ssh-authorized-keys=alice@github ssh
+	Jolcat serve --ssh-authorized-keys=alice@github ssh
 
 Serve SSH, trusting keys from files and a literal public key:
 
-	tailcat serve --ssh-authorized-keys="$HOME/.ssh/authorized_keys,ssh-ed25519 AAAA..." ssh
+	Jolcat serve --ssh-authorized-keys="$HOME/.ssh/authorized_keys,ssh-ed25519 AAAA..." ssh
 
 Run an exit node (clients can reach the server's whole network):
 
-	tailcat serve exit-node
+	Jolcat serve exit-node
 
 Serve the current directory read-only to scp and sftp clients:
 
-	tailcat serve files
+	Jolcat serve files
 
 Run a command for each connection, with the connection as its stdio:
 
-	tailcat serve exec -- /usr/bin/fortune
+	Jolcat serve exec -- /usr/bin/fortune
 
 Serve SSH that runs only one command, in place of a shell:
 
-	tailcat serve --ssh-authorized-keys=alice@github ssh -- ./deploy.sh
-	tailcat serve no-auth-ssh -- git-upload-pack /srv/repo.git
+	Jolcat serve --ssh-authorized-keys=alice@github ssh -- ./deploy.sh
+	Jolcat serve no-auth-ssh -- git-upload-pack /srv/repo.git
 
 Serve a directory read-write, as a flat write-only drop box, or as a
 recursive write-only drop box:
 
-	tailcat serve --files=/pub:rw files
-	tailcat serve --files=/inbox:wo files
-	tailcat serve --files=/tree-inbox:wo+ files
+	Jolcat serve --files=/pub:rw files
+	Jolcat serve --files=/inbox:wo files
+	Jolcat serve --files=/tree-inbox:wo+ files
 
 Serve a port and also print the address as a scannable QR code:
 
-	tailcat serve --qr 8080
+	Jolcat serve --qr 8080
 
 Serve with a saved key (see genkey) and restrict clients:
 
-	tailcat serve --key=default --allow=nodekey:... 22
+	Jolcat serve --key=default --allow=nodekey:... 22
 
 Keep an access log of who connects and what they reach:
 
-	tailcat serve --log 22,80
+	Jolcat serve --log 22,80
 
 which writes lines like these to stderr, independent of --verbose:
 
@@ -563,11 +563,11 @@ const recvLongHelp = `Run a server that receives files into the given directory 
 the current directory), printing the tailcat address senders use. It's
 shorthand for a write-only file server:
 
-	tailcat serve --files=<dir>:wo files
+	Jolcat serve --files=<dir>:wo files
 
-The sender copies files in with (see "tailcat cp --help"):
+The sender copies files in with (see "Jolcat cp --help"):
 
-	tailcat cp foo.txt <tc-addr>:
+	Jolcat cp foo.txt <tc-addr>:
 
 Write-only means senders can't make directories, list or read the
 directory, touch existing files, or learn whether a requested filename
@@ -578,14 +578,14 @@ files off. To accept directory trees instead, use the less-private
 
 Receive into the current directory, or into a given one:
 
-	tailcat recv
-	tailcat recv ~/inbox`
+	Jolcat recv
+	Jolcat recv ~/inbox`
 
 const pingLongHelp = `Examples:
 
-	tailcat ping <tc-addr>
-	tailcat ping --until-direct <tc-addr>
-	tailcat ping --until-direct --timeout=30s <tc-addr>
+	Jolcat ping <tc-addr>
+	Jolcat ping --until-direct <tc-addr>
+	Jolcat ping --until-direct --timeout=30s <tc-addr>
 
 Each pong reports whether it arrived via a DERP relay or a direct
 path:
@@ -599,12 +599,12 @@ it to verify NAT traversal.`
 
 const socksLongHelp = `Examples:
 
-	tailcat socks
-	tailcat socks <tc-addr>
-	tailcat socks --listen=1080 <tc-addr>
-	tailcat socks curl http://<tc-addr>:8081/
-	tailcat socks <tc-addr> curl http://server.tailcat:8081/
-	tailcat socks <tc-addr> curl https://example.com/
+	Jolcat socks
+	Jolcat socks <tc-addr>
+	Jolcat socks --listen=1080 <tc-addr>
+	Jolcat socks curl http://<tc-addr>:8081/
+	Jolcat socks <tc-addr> curl http://server.tailcat:8081/
+	Jolcat socks <tc-addr> curl https://example.com/
 
 With a <cmd>, the SOCKS5 proxy runs for the life of that command,
 which is started with the proxy's address in its all_proxy
@@ -631,14 +631,14 @@ and an empty host (as in ":1080") means all interfaces.`
 
 const genkeyLongHelp = `Examples:
 
-	tailcat genkey --key=default
-	tailcat genkey --client --key=client-default
-	tailcat genkey --key=default --fixed-region
-	tailcat genkey --key=default --region=nyc
-	tailcat genkey --key=default --region=derp.example.com
-	tailcat genkey --region=list
-	tailcat genkey --list
-	tailcat genkey --delete --key=<name>
+	Jolcat genkey --key=default
+	Jolcat genkey --client --key=client-default
+	Jolcat genkey --key=default --fixed-region
+	Jolcat genkey --key=default --region=nyc
+	Jolcat genkey --key=default --region=derp.example.com
+	Jolcat genkey --region=list
+	Jolcat genkey --list
+	Jolcat genkey --delete --key=<name>
 
 By default genkey generates and saves a server key and prints its
 tailcat address. The key name "default" is magic: server mode loads it
@@ -690,7 +690,7 @@ func main() {
 	err := root.Parse(os.Args[1:])
 	if err != nil && slices.Contains(os.Args[1:], "--version") {
 		// The advertised way to get the version is the version
-		// subcommand, but nixpkgs' versionCheckHook runs "tailcat
+		// subcommand, but nixpkgs' versionCheckHook runs "Jolcat
 		// --version", so keep that working as an unadvertised alias.
 		// It's not a registered flag, so it only shows up here as a
 		// parse failure.
@@ -728,7 +728,7 @@ func main() {
 		}
 	}
 	// Usage errors (including unknown flags) get the same help text
-	// as "tailcat <cmd> --help", with the error last, where it's
+	// as "Jolcat <cmd> --help", with the error last, where it's
 	// visible under the scrollback.
 	var ue usageError
 	if errors.As(err, &ue) || errors.Is(err, ff.ErrUnknownFlag) {
@@ -1145,7 +1145,7 @@ func dialSOCKSTarget(ctx context.Context, network string, dst socksTarget, cl *t
 			return clientForAddr(dst.addr).DialUDPPort(ctx, dst.port)
 		}
 		if cl == nil {
-			return nil, errors.New("no tailcat address argument was given to \"tailcat socks\"; only tailcat address hostnames can be dialed")
+			return nil, errors.New("no tailcat address argument was given to \"Jolcat socks\"; only tailcat address hostnames can be dialed")
 		}
 		if dst.toServer {
 			return cl.DialUDPPort(ctx, dst.port)
@@ -1156,7 +1156,7 @@ func dialSOCKSTarget(ctx context.Context, network string, dst socksTarget, cl *t
 		return clientForAddr(dst.addr).DialTCPPort(ctx, dst.port)
 	}
 	if cl == nil {
-		return nil, errors.New("no tailcat address argument was given to \"tailcat socks\"; only tailcat address hostnames can be dialed")
+		return nil, errors.New("no tailcat address argument was given to \"Jolcat socks\"; only tailcat address hostnames can be dialed")
 	}
 	if dst.toServer {
 		return cl.DialTCPPort(ctx, dst.port)

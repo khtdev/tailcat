@@ -20,7 +20,7 @@ ultimate relay-of-last-resort if NAT traversal fails. Instead of using the
 Tailscale control plane, all `tailcat` connection metadata is exchanged out of
 band, however you want.
 
-The `tailcat` CLI (in `cmd/tailcat`) is built on the `tailcat` Go library
+The `Jolcat` CLI (in `cmd/Jolcat`) is built on the `tailcat` Go library
 (importable as [`github.com/tailscale/tailcat`](https://pkg.go.dev/github.com/tailscale/tailcat)).
 
 Whether you use `tailcat` as a CLI tool or library, one side runs a `tailcat`
@@ -71,7 +71,7 @@ for packagers building from source:
 
 Server starts, printing out its ephemeral address:
 ```sh
-$ tailcat
+$ Jolcat
 # Selected bootstrap relay region 302, San Francisco
 # 🐈 Server listening with new address: tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
 (hangs, waiting...)
@@ -80,14 +80,14 @@ $ tailcat
 And then the client can:
 
 ```sh
-$ echo hello | tailcat tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
+$ echo hello | Jolcat tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
 $ 
 ```
 
 Then the server unblocks:
 
 ```sh
-$ tailcat
+$ Jolcat
 # Selected bootstrap relay region 302, San Francisco
 # 🐈 Server listening with new address: tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
 hello
@@ -99,14 +99,14 @@ $
 Or you can serve a local TCP port, forwarded to localhost:
 
 ```sh
-$ tailcat serve 8080,8443 # or: tailcat serve all
+$ Jolcat serve 8080,8443 # or: Jolcat serve all
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
 And then the client:
 
 ```sh
-$ tailcat tcXXXXXXXXX 8080
+$ Jolcat tcXXXXXXXXX 8080
 GET / HTTP/1.1
 Host: foo
 
@@ -117,12 +117,12 @@ HTTP/1.1 200 OK
 A port mapping proxies a port somewhere other than the same port on localhost: to a different local port, or to a host and port elsewhere on the server's network. This serves port 5555 by proxying it to an Android device's adb port on the LAN, without exposing the rest of the network the way `exit-node` would:
 
 ```sh
-$ tailcat serve 5555:10.2.200.213:5555
+$ Jolcat serve 5555:10.2.200.213:5555
 # Proxying port 5555 to 10.2.200.213:5555
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
-Then on the client, `tailcat forward tcXXXXXXXXX 5555` followed by `adb connect 127.0.0.1:5555`. Write IPv6 targets in brackets: `5555:[fd7a::1]:5555`.
+Then on the client, `Jolcat forward tcXXXXXXXXX 5555` followed by `adb connect 127.0.0.1:5555`. Write IPv6 targets in brackets: `5555:[fd7a::1]:5555`.
 
 ### Expose a local Unix-domain socket
 
@@ -132,13 +132,13 @@ socket. Without a port, the socket gets every port not otherwise
 served, so a client needs no port number:
 
 ```sh
-$ tailcat serve /run/git-annex/socket
+$ Jolcat serve /run/git-annex/socket
 # Proxying all other ports to unix:/run/git-annex/socket
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
 ```sh
-$ tailcat tcXXXXXXXXX
+$ Jolcat tcXXXXXXXXX
 ```
 
 Each client connection gets its own connection to the socket. tailcat
@@ -147,7 +147,7 @@ start if it doesn't exist. To serve several sockets, or a socket
 alongside other services, give each one a port with a mapping:
 
 ```sh
-$ tailcat serve 22,8022:/run/app.sock
+$ Jolcat serve 22,8022:/run/app.sock
 ```
 
 ### Show the address as a QR code
@@ -158,7 +158,7 @@ console. Scanning it with a phone camera gets you the address as text
 to copy; nothing opens automatically.
 
 ```sh
-$ tailcat serve --qr 8080
+$ Jolcat serve --qr 8080
 # 🐈 Server listening with new address: tcXXXXXXXXX
 [QR code]
 ```
@@ -168,10 +168,10 @@ $ tailcat serve --qr 8080
 To make ports served by a tailcat server available as ordinary local TCP ports (for browsers, database clients, or other tools that do not support SOCKS or stdio), run `forward` with the server's tailcat address:
 
 ```sh
-$ tailcat serve 8080,3306
+$ Jolcat serve 8080,3306
 # 🐈 Server listening with new address: tcXXXXXXXXX
 
-$ tailcat forward tcXXXXXXXXX 18080:8080 3306
+$ Jolcat forward tcXXXXXXXXX 18080:8080 3306
 ```
 
 A local port of 0 asks the operating system for a free port; each listener prints its address once it's listening.
@@ -179,10 +179,10 @@ A local port of 0 asks the operating system for a free port; each listener print
 To forward local ports to assets on the network reachable by an exit-node server, run the server in exit-node mode and specify each remote IP address and port in the mapping:
 
 ```sh
-$ tailcat serve exit-node
+$ Jolcat serve exit-node
 # 🐈 Server listening with new address: tcXXXXXXXXX
 
-$ tailcat forward tcXXXXXXXXX \
+$ Jolcat forward tcXXXXXXXXX \
     3001:172.23.52.30:3001 \
     17170:172.23.52.31:17170
 ```
@@ -192,7 +192,7 @@ This forwards `127.0.0.1:3001` to `172.23.52.30:3001` and `127.0.0.1:17170` to `
 By default, listeners bind to `127.0.0.1` and diagnostic logs are suppressed. Pass `--verbose` before the subcommand to enable verbose networking logs. Use `--bind=0.0.0.0` only when clients on other machines should be able to connect:
 
 ```sh
-$ tailcat forward --bind=0.0.0.0 tcXXXXXXXXX 18080:8080
+$ Jolcat forward --bind=0.0.0.0 tcXXXXXXXXX 18080:8080
 ```
 
 Press Ctrl-C to stop forwarding.
@@ -202,13 +202,13 @@ Press Ctrl-C to stop forwarding.
 To view a web server behind a tailcat server, run `browse`:
 
 ```sh
-$ tailcat serve 80
+$ Jolcat serve 80
 # 🐈 Server listening with new address: tcXXXXXXXXX
 
-$ tailcat browse tcXXXXXXXXX
+$ Jolcat browse tcXXXXXXXXX
 ```
 
-This is an alias for `tailcat forward --open-browser <tc-addr> 0:80`: it opens `http://127.0.0.1:<port>/` in a web browser once the local listener is ready, then blocks, forwarding connections, until interrupted. The `--open-browser` flag works with any single `forward` port mapping.
+This is an alias for `Jolcat forward --open-browser <tc-addr> 0:80`: it opens `http://127.0.0.1:<port>/` in a web browser once the local listener is ready, then blocks, forwarding connections, until interrupted. The `--open-browser` flag works with any single `forward` port mapping.
 
 ### Public-key-authenticated SSH server
 
@@ -216,7 +216,7 @@ Run an SSH server that accepts keys from local `authorized_keys` files,
 literal OpenSSH public key lines, or GitHub accounts:
 
 ```sh
-$ tailcat serve --ssh-authorized-keys=~/.ssh/authorized_keys ssh
+$ Jolcat serve --ssh-authorized-keys=~/.ssh/authorized_keys ssh
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
@@ -224,13 +224,13 @@ Multiple sources can be comma-separated. A `user@github` source fetches
 `https://github.com/user.keys` once, before the server starts:
 
 ```sh
-$ tailcat serve --ssh-authorized-keys=bradfitz@github,./contractor.pub ssh
+$ Jolcat serve --ssh-authorized-keys=bradfitz@github,./contractor.pub ssh
 ```
 
 Every source must exist, fetch successfully, and contain valid public key
 lines or startup fails. Authorized-key options such as `command=` and
 `from=` are rejected because the built-in server does not implement them.
-Running `tailcat serve ssh` without `--ssh-authorized-keys` also fails; use the
+Running `Jolcat serve ssh` without `--ssh-authorized-keys` also fails; use the
 explicit `no-auth-ssh` service when the tunnel identity alone is sufficient.
 
 ### Auth-free SSH server
@@ -239,7 +239,7 @@ On Linux, macOS, and Windows, you can also explicitly run the SSH server with
 no client authentication. The encrypted tunnel provides the client identity.
 
 ```sh
-$ tailcat serve no-auth-ssh
+$ Jolcat serve no-auth-ssh
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
@@ -254,8 +254,8 @@ $ tailcat serve no-auth-ssh
 And on the client side:
 
 ```sh
-$ tailcat ssh tcXXXXXXXXX
-$ tailcat ssh tcXXXXXXXXX ls -la
+$ Jolcat ssh tcXXXXXXXXX
+$ Jolcat ssh tcXXXXXXXXX ls -la
 ```
 
 ### Run a command per connection
@@ -265,12 +265,12 @@ connection, with the connection as the command's stdin and stdout.
 The command comes after `--`:
 
 ```sh
-$ tailcat serve exec -- /usr/bin/fortune
+$ Jolcat serve exec -- /usr/bin/fortune
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
 ```sh
-$ tailcat tcXXXXXXXXX 80 < /dev/null
+$ Jolcat tcXXXXXXXXX 80 < /dev/null
 ```
 
 The command's stderr goes to the server's. It gets the peer's node
@@ -284,8 +284,8 @@ server offers no shell, no client-chosen command, and no SFTP. The
 client's requested command, if any, arrives in `$SSH_ORIGINAL_COMMAND`.
 
 ```sh
-$ tailcat serve --ssh-authorized-keys=alice@github ssh -- ./deploy.sh
-$ tailcat serve no-auth-ssh -- git-upload-pack /srv/repo.git
+$ Jolcat serve --ssh-authorized-keys=alice@github ssh -- ./deploy.sh
+$ Jolcat serve no-auth-ssh -- git-upload-pack /srv/repo.git
 ```
 
 ### Send and receive files
@@ -293,18 +293,18 @@ $ tailcat serve no-auth-ssh -- git-upload-pack /srv/repo.git
 To receive files, run a drop box and share the printed tailcat address:
 
 ```sh
-$ tailcat recv ~/inbox
+$ Jolcat recv ~/inbox
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
 The sender then runs:
 
 ```sh
-$ tailcat cp report.pdf tcXXXXXXXXX:
+$ Jolcat cp report.pdf tcXXXXXXXXX:
 ```
 
-`tailcat cp` runs the system `scp` with the connection routed through
-tailcat, so you get its usual progress display, and `-r` for
+`Jolcat cp` runs the system `scp` with the connection routed through
+Jolcat, so you get its usual progress display, and `-r` for
 directory trees. The drop box is write-only: senders can't list the
 directory, read anything back, or touch existing files.
 
@@ -312,23 +312,23 @@ To offer files instead, serve a directory read-only (the default) or
 read-write:
 
 ```sh
-$ tailcat serve files                  # current directory, read-only
-$ tailcat serve --files=/pub:rw files  # a given directory, read-write
+$ Jolcat serve files                  # current directory, read-only
+$ Jolcat serve --files=/pub:rw files  # a given directory, read-write
 ```
 
 ```sh
-$ tailcat ls -l tcXXXXXXXXX
-$ tailcat cp tcXXXXXXXXX:report.pdf .
+$ Jolcat ls -l tcXXXXXXXXX
+$ Jolcat cp tcXXXXXXXXX:report.pdf .
 ```
 
-`tailcat ls` speaks SFTP natively, so it works even without OpenSSH
+`Jolcat ls` speaks SFTP natively, so it works even without OpenSSH
 installed.
 
 The server confines all paths to the served directory (via Go's
 `os.Root`), so neither `..` nor symlinks escape it. The file service
 speaks SFTP, so the stock `sftp` and `scp` clients also work against
 it, given a ProxyCommand that pipes through tailcat (the same trick
-`tailcat cp` and `tailcat ssh` use). Both `ssh` and `no-auth-ssh`
+`Jolcat cp` and `Jolcat ssh` use). Both `ssh` and `no-auth-ssh`
 servers serve SFTP too, with the same access as the shell.
 
 Transfers are not compressed: the SFTP protocol has no compression
@@ -349,12 +349,12 @@ Round trips over the test's control connection measure latency while
 the tunnel is loaded:
 
 ```sh
-$ tailcat serve perf
+$ Jolcat serve perf
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
 ```sh
-$ tailcat perf tcXXXXXXXXX
+$ Jolcat perf tcXXXXXXXXX
 # path: direct via 203.0.113.7:41641, rtt 1.2ms
 TCP, client -> server, 1 stream, 10s
 [   1.0s]  sent    118 MB    943 Mbit/s  rtt 2.1ms
@@ -369,7 +369,7 @@ to run through a DERP relay otherwise, since a throughput test through
 a shared relay mostly measures its rate limit while crowding out
 everyone else. `--via-derp` allows a relayed test through [a relay you
 run yourself](#bring-your-own-derp-relay); Tailscale's shared relays
-are always refused. `tailcat --json perf` prints the results as JSON.
+are always refused. `Jolcat --json perf` prints the results as JSON.
 
 ### Log incoming connections
 
@@ -379,7 +379,7 @@ and one when each of its TCP connections or UDP flows opens and
 closes. A UDP flow closes after two minutes without traffic.
 
 ```sh
-$ tailcat serve --log 8000
+$ Jolcat serve --log 8000
 # 🐈 Server listening with new address: tcXXXXXXXXX
 2026/01/30 11:04:02 [peer] allowed key=nodekey:abc123...
 2026/01/30 11:04:02 [conn] open peer=nodekey:abc123... proto=tcp port=8000 service=forward via=derp:sfo
@@ -410,7 +410,7 @@ DERP relay or a direct path. `--until-direct` keeps pinging (up to
 if one doesn't:
 
 ```sh
-$ tailcat ping --until-direct <tc-addr>
+$ Jolcat ping --until-direct <tc-addr>
 pong in 42.1ms via DERP(sfo)
 pong in 1.2ms via 203.0.113.7:41641
 ```
@@ -418,7 +418,7 @@ pong in 1.2ms via 203.0.113.7:41641
 Run a command through a SOCKS5 proxy routed over the tunnel:
 
 ```sh
-$ tailcat socks <tc-addr> curl http://server.tailcat:8081/
+$ Jolcat socks <tc-addr> curl http://server.tailcat:8081/
 ```
 
 Tailcat addresses also work directly as URL hostnames: the SOCKS proxy recognizes
@@ -427,20 +427,20 @@ case-sensitive; this works with curl and most CLI tools, but not with
 browsers, which lowercase hostnames.)
 
 ```sh
-$ tailcat socks curl http://<tc-addr>:8081/
+$ Jolcat socks curl http://<tc-addr>:8081/
 ```
 
 Act as an exit node so the client can reach the server's network:
 
 ```sh
-$ tailcat serve exit-node
+$ Jolcat serve exit-node
 ```
 
 Parse a tailcat address and print its contents (the server's WireGuard
 public key and DERP info) as JSON, without connecting to anything:
 
 ```sh
-$ tailcat parse tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
+$ Jolcat parse tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
 {
     "ServerPublic": "nodekey:9c8d2e6728da80a1dd37e275a82595b42d9a838610bc53f74a7670d1610f2e34",
     "RegionID": 302
@@ -452,14 +452,14 @@ clients to fetch the DERP map) into a longer self-contained one with the
 DERP server info embedded, letting clients connect more quickly:
 
 ```sh
-$ tailcat resolve tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
+$ Jolcat resolve tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFpGQEu
 tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFygaFhToGjYWhudGMzMDJhLmlwbi5kZXZhNG0yMDguMTExLjM5LjM4YTZzMjYwNzpmNzQwOjA6M2Y6OjcyMA
 ```
 
 Parsing that resolved tailcat address shows the embedded DERP info:
 
 ```sh
-$ tailcat parse tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFygaFhToGjYWhudGMzMDJhLmlwbi5kZXZhNG0yMDguMTExLjM5LjM4YTZzMjYwNzpmNzQwOjA6M2Y6OjcyMA
+$ Jolcat parse tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFygaFhToGjYWhudGMzMDJhLmlwbi5kZXZhNG0yMDguMTExLjM5LjM4YTZzMjYwNzpmNzQwOjA6M2Y6OjcyMA
 {
     "ServerPublic": "nodekey:9c8d2e6728da80a1dd37e275a82595b42d9a838610bc53f74a7670d1610f2e34",
     "Region": [
@@ -477,7 +477,7 @@ $ tailcat parse tcomFwWCCcjS5nKNqAod034nWoJZW0LZqDhhC8U_dKdnDRYQ8uNGFygaFhToGjYW
 ```
 
 A server can print the long self-contained form directly with the
-`tailcat serve --full-address` flag.
+`Jolcat serve --full-address` flag.
 
 ## Key Management
 
@@ -489,11 +489,11 @@ WireGuard pre-shared key, so the saved key material determines who can reach you
   the key is discarded and the address is dead forever. This is the safe
   default: sharing that address only ever refers to that one run.
 
-* **Saved keys:** `tailcat genkey` generates a key saved to disk so the
+* **Saved keys:** `Jolcat genkey` generates a key saved to disk so the
   address stays stable across restarts. The flip side: anyone you've *ever*
   shared that address with can connect to any future server using that key,
-  unless you restrict clients with `tailcat serve --allow` (see
-  `tailcat genkey --client`).
+  unless you restrict clients with `Jolcat serve --allow` (see
+  `Jolcat genkey --client`).
 
 The CLI says at startup which kind it's using, so you know whether you're
 starting a fresh single-use server or re-listening on an address you may
@@ -505,7 +505,7 @@ or `genkey` produces shorter addresses, but removes post-quantum protection and
 protection from public DERP operators that observe the peers' public keys.
 
 The pre-shared key's post-quantum protection only lasts while the address
-stays secret. The experimental `tailcat serve --hybrid` flag instead uses
+stays secret. The experimental `Jolcat serve --hybrid` flag instead uses
 a hybrid post-quantum (ML-KEM-768) WireGuard handshake, which protects
 recorded traffic even when the address is public, such as in a DNS TXT
 record. A hybrid address still contains a pre-shared key by default, to
@@ -515,33 +515,33 @@ Clients need a tailcat version with hybrid support; older clients reject
 hybrid addresses.
 
 ```sh
-$ tailcat genkey --key=default --region=nyc
+$ Jolcat genkey --key=default --region=nyc
 # prints the tailcat address; key saved to ~/.config/tailcat/keys/default.private.json
 
 # later; the key named "default" is used automatically once it exists:
-$ tailcat serve 8080
+$ Jolcat serve 8080
 # 🐈 Server listening with saved key "default": tcXXXXXXXXX
 
 # ... unless you force a one-off ephemeral key:
-$ tailcat serve --key=new 8080
+$ Jolcat serve --key=new 8080
 # 🐈 Server listening with new address: tcXXXXXXXXX
 ```
 
-That is, `default` is a magic key name: once it exists, plain `tailcat`
+That is, `default` is a magic key name: once it exists, plain `Jolcat`
 silently uses it instead of generating an ephemeral key, and the startup
 line above is what tells you which happened. Use `--key=new` to get an
 ephemeral key anyway, `--key=<name>` to use a different saved key, or
-`tailcat genkey --delete --key=default` to remove the saved default key.
-`tailcat genkey --list` lists your saved keys.
+`Jolcat genkey --delete --key=default` to remove the saved default key.
+`Jolcat genkey --list` lists your saved keys.
 
 Tailcat addresses can also be published as DNS TXT records and looked up by name;
 a DNS name works anywhere the CLI takes a tailcat address:
 
 ```sh
 # If example.com has a TXT record "tailcat=tc..."
-$ tailcat example.com 8080
-$ tailcat ssh example.com
-$ tailcat ping example.com
+$ Jolcat example.com 8080
+$ Jolcat ssh example.com
+$ Jolcat ping example.com
 ```
 
 > [!WARNING]
@@ -550,8 +550,8 @@ $ tailcat ping example.com
 > world-readable, and actively scanned. Publishing an address in DNS
 > hands it to everyone on the internet, so the server behind it must
 > authenticate clients by something other than knowledge of the
-> address: restrict the tunnel to known client keys with `tailcat
-> serve --allow=...`, or, for SSH, require public keys with `tailcat
+> address: restrict the tunnel to known client keys with `Jolcat
+> serve --allow=...`, or, for SSH, require public keys with `Jolcat
 > serve --ssh-authorized-keys=... ssh`. Never publish the address of a
 > `no-auth-ssh` server (or any other server that trusts whoever
 > connects): that is a shell on your machine, published in a TXT
@@ -579,7 +579,7 @@ On the client machine, generate a client identity keypair. It prints
 the public key, which is all the server needs to know:
 
 ```sh
-client$ tailcat genkey --client --key=client-default
+client$ Jolcat genkey --client --key=client-default
 # wrote file to ~/.config/tailcat/keys/client-default.private.json
 nodekey:cfb6bfa77a0654d7450947fd6acef17d2cd848da1d30b2540b13dac272ddfd16
 ```
@@ -588,11 +588,11 @@ On the server, generate a server keypair pinned to its nearest DERP
 region (see why below), then serve SSH to only that client:
 
 ```sh
-server$ tailcat genkey --key=default --fixed-region
+server$ Jolcat genkey --key=default --fixed-region
 # wrote file to ~/.config/tailcat/keys/default.private.json
 tcXXXXXXXXX
 
-server$ tailcat serve --allow=nodekey:cfb6bf...ddfd16 22
+server$ Jolcat serve --allow=nodekey:cfb6bf...ddfd16 22
 # 🐈 Server listening with saved key "default": tcXXXXXXXXX
 ```
 
@@ -605,7 +605,7 @@ my-server.example.com. 300 IN TXT "tailcat=tcXXXXXXXXX"
 And then the client side is just:
 
 ```sh
-client$ tailcat ssh my-server.example.com
+client$ Jolcat ssh my-server.example.com
 ```
 
 Client modes automatically use the saved `client-default` key when it
@@ -613,7 +613,7 @@ exists, so no extra flags are needed to present the allowed identity.
 Anyone else's handshake is silently ignored: they can't reach the SSH
 server, or even learn that one is running.
 
-As a safety net, `tailcat ssh` probes a DNS-named destination before
+As a safety net, `Jolcat ssh` probes a DNS-named destination before
 connecting: it attempts an SSH login as a stranger would, with a
 freshly generated client key and no SSH credentials. If the server
 accepts that login, anyone who reads the TXT record could do the
@@ -645,16 +645,16 @@ itself via Let's Encrypt), then generate a server key that uses it by
 passing its hostname (or several, comma-separated) as the region:
 
 ```sh
-server$ tailcat genkey --key=default --region=derp.example.com
+server$ Jolcat genkey --key=default --region=derp.example.com
 tcomFwWCCAIsKOqPUux6ClG2RM4A_vOq4VBzGgHGGjq9OsJuFKSWFygaFhToGhYWhwZGVycC5leGFtcGxlLmNvbQ
 
-server$ tailcat serve 22
+server$ Jolcat serve 22
 ```
 
 The tailcat address embeds your relay's hostname:
 
 ```sh
-$ tailcat parse tcomFwWCCAIsKOqPUux6ClG2RM4A_vOq4VBzGgHGGjq9OsJuFKSWFygaFhToGhYWhwZGVycC5leGFtcGxlLmNvbQ
+$ Jolcat parse tcomFwWCCAIsKOqPUux6ClG2RM4A_vOq4VBzGgHGGjq9OsJuFKSWFygaFhToGhYWhwZGVycC5leGFtcGxlLmNvbQ
 {
     "ServerPublic": "nodekey:8022c28ea8f52ec7a0a51b644ce00fef3aae150731a01c61a3abd3ac26e14a49",
     "Region": [
@@ -792,7 +792,7 @@ followed by base64-encoded [CBOR](https://cbor.io/) containing:
   post-quantum WireGuard handshake, and only 128 bits of pre-shared key
 - DERP info. Either:
   1. a small integer referencing one of the default [Tailscale-run tailcat servers](https://tailcat.dev/derpmap.json), or
-  2. full DERP server metadata, to either use a custom DERP server, or to avoid the client needing a potential round-trip to fetch the latest DERP map (the `tailcat serve --full-address` flag and the `tailcat resolve` subcommand produce this form)
+  2. full DERP server metadata, to either use a custom DERP server, or to avoid the client needing a potential round-trip to fetch the latest DERP map (the `Jolcat serve --full-address` flag and the `Jolcat resolve` subcommand produce this form)
 
 A typical tailcat address with just an integer region ID is around 140 bytes.
 With embedded DERP node details it's longer but self-contained.

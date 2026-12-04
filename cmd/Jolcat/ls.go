@@ -19,14 +19,14 @@ import (
 	"tailscale.com/types/logger"
 )
 
-// lsCommand returns the "tailcat ls" subcommand, with parent as the
+// lsCommand returns the "Jolcat ls" subcommand, with parent as the
 // parent flag set for the global flags.
 func lsCommand(parent *ff.FlagSet) *ff.Command {
 	fs := ff.NewFlagSet("ls").SetParent(parent)
 	long := fs.BoolShort('l', "long listing: permissions, size, and modification time")
 	return &ff.Command{
 		Name:      "ls",
-		Usage:     "tailcat ls [-l] <tc-addr>[:path]",
+		Usage:     "Jolcat ls [-l] <tc-addr>[:path]",
 		ShortHelp: "list files on a tailcat server",
 		LongHelp:  lsLongHelp,
 		Flags:     fs,
@@ -36,14 +36,14 @@ func lsCommand(parent *ff.FlagSet) *ff.Command {
 	}
 }
 
-const lsLongHelp = `List the files a tailcat server offers ("tailcat serve files" or a
+const lsLongHelp = `List the files a tailcat server offers ("Jolcat serve files" or a
 ssh or no-auth-ssh server), speaking SFTP directly: no ssh or sftp binary
 is involved.
 
 List the served directory, or a path under it:
 
-	tailcat ls <tc-addr>
-	tailcat ls -l <tc-addr>:photos
+	Jolcat ls <tc-addr>
+	Jolcat ls -l <tc-addr>:photos
 
 A DNS name with a "tailcat=" TXT record works in place of an address
 addr.`

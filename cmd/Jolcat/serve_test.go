@@ -288,7 +288,7 @@ func TestServePorts(t *testing.T) {
 // TestServeExitNode verifies that a --serve=exit-node server forwards
 // connections to arbitrary IP:port destinations, both for a plain
 // client given an IP:port argument and through the SOCKS5 proxy that
-// "tailcat socks" runs.
+// "Jolcat socks" runs.
 func TestServeExitNode(t *testing.T) {
 	t.Parallel()
 	e := newTestEnv(t)

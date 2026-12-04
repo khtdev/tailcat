@@ -338,7 +338,7 @@ func TestHelpGoesToStdout(t *testing.T) {
 	if err != nil {
 		t.Fatalf("--serve: %v", err)
 	}
-	if !strings.Contains(stdout, "tailcat serve [flags]") {
+	if !strings.Contains(stdout, "Jolcat serve [flags]") {
 		t.Errorf("--serve stdout = %q; want serve help text", stdout)
 	}
 	if stderr != "" {
@@ -461,7 +461,7 @@ func TestForwardSubcommand(t *testing.T) {
 	}
 }
 
-// TestVersionSubcommand verifies that "tailcat version" dispatches to
+// TestVersionSubcommand verifies that "Jolcat version" dispatches to
 // the version subcommand rather than being treated as a tailcat address.
 func TestVersionSubcommand(t *testing.T) {
 	root, err := parseCLI(t, "version")

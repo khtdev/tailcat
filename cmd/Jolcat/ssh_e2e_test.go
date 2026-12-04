@@ -25,7 +25,7 @@ import (
 )
 
 // TestServeNoAuthSSH runs a --serve=no-auth-ssh server and connects
-// to it with "tailcat ssh", which execs the system ssh client with a
+// to it with "Jolcat ssh", which execs the system ssh client with a
 // ProxyCommand that runs the tailcat binary itself. The exec form
 // ("echo hi") never starts an interactive shell or allocates a PTY:
 // the server ignores the requested SSH user and runs the current
@@ -49,11 +49,11 @@ func TestServeNoAuthSSH(t *testing.T) {
 	client.Env = e.env
 	out, err := client.CombinedOutput()
 	if err != nil {
-		t.Fatalf("tailcat ssh: %v\n%s", err, out)
+		t.Fatalf("Jolcat ssh: %v\n%s", err, out)
 	}
 	// TrimSpace: PowerShell on Windows emits "hi\r\n".
 	if got, want := strings.TrimSpace(string(out)), "hi"; got != want {
-		t.Errorf("tailcat ssh output = %q; want %q", got, want)
+		t.Errorf("Jolcat ssh output = %q; want %q", got, want)
 	}
 }
 
@@ -115,10 +115,10 @@ func TestServeSSHRequiresAuthorizedKeys(t *testing.T) {
 	bin := buildTailcat(t)
 	out, err := exec.Command(bin, "serve", "ssh").CombinedOutput()
 	if err == nil {
-		t.Fatal("tailcat serve ssh succeeded without authorized keys")
+		t.Fatal("Jolcat serve ssh succeeded without authorized keys")
 	}
 	if !strings.Contains(string(out), "requires --ssh-authorized-keys") {
-		t.Fatalf("tailcat serve ssh output = %q; want missing authorized keys error", out)
+		t.Fatalf("Jolcat serve ssh output = %q; want missing authorized keys error", out)
 	}
 }
 
@@ -154,18 +154,18 @@ func TestSSHIdentityFile(t *testing.T) {
 
 	out, err := run(trusted)
 	if err != nil {
-		t.Fatalf("tailcat ssh -i trusted key: %v\n%s", err, out)
+		t.Fatalf("Jolcat ssh -i trusted key: %v\n%s", err, out)
 	}
 	if got, want := strings.TrimSpace(string(out)), "authenticated"; got != want {
-		t.Errorf("tailcat ssh -i trusted key output = %q; want %q", got, want)
+		t.Errorf("Jolcat ssh -i trusted key output = %q; want %q", got, want)
 	}
 
 	out, err = run(untrusted)
 	if err == nil {
-		t.Fatalf("tailcat ssh -i untrusted key succeeded; want rejection\n%s", out)
+		t.Fatalf("Jolcat ssh -i untrusted key succeeded; want rejection\n%s", out)
 	}
 	if !strings.Contains(string(out), "Permission denied") {
-		t.Errorf("tailcat ssh -i untrusted key output = %q; want a permission denied error", out)
+		t.Errorf("Jolcat ssh -i untrusted key output = %q; want a permission denied error", out)
 	}
 }
 
@@ -211,7 +211,7 @@ func TestServeSSHInteractive(t *testing.T) {
 	client.Stdin = strings.NewReader("echo authenticated-interactive" + nl + "exit" + nl)
 	out, err := client.CombinedOutput()
 	if err != nil {
-		t.Fatalf("tailcat ssh: %v\n%s", err, out)
+		t.Fatalf("Jolcat ssh: %v\n%s", err, out)
 	}
 	if !strings.Contains(string(out), "authenticated-interactive") {
 		t.Fatalf("interactive output missing marker: %q", out)

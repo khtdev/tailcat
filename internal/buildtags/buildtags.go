@@ -37,7 +37,7 @@ var wasmKeep = []featuretags.FeatureTag{
 }
 
 // releaseKeep is the set of tailscale.com feature tags native builds
-// of cmd/tailcat need linked: wasmKeep plus ssh (the ssh subcommand
+// of cmd/Jolcat need linked: wasmKeep plus ssh (the ssh subcommand
 // and the SSH services are compiled out under ts_omit_ssh),
 // gro (omitting it disables GRO/GSO in netstack on Linux, a pure
 // throughput loss), bakedroots (embedded LetsEncrypt roots as a
@@ -80,7 +80,7 @@ func WasmTags() string {
 }
 
 // ReleaseTags returns the comma-joined -tags value for native builds
-// of cmd/tailcat. It must match the checked-in build-tags.txt file
+// of cmd/Jolcat. It must match the checked-in build-tags.txt file
 // and the -tags= line in .goreleaser.yaml; a test enforces both.
 func ReleaseTags() string {
 	return tags(releaseKeep)

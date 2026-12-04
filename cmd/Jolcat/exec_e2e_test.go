@@ -67,17 +67,17 @@ func TestServeExecRequiresCommand(t *testing.T) {
 	} {
 		out, err := exec.Command(bin, tt.args...).CombinedOutput()
 		if err == nil {
-			t.Errorf("tailcat %v succeeded; want failure", tt.args)
+			t.Errorf("Jolcat %v succeeded; want failure", tt.args)
 			continue
 		}
 		if !strings.Contains(string(out), tt.want) {
-			t.Errorf("tailcat %v output = %q; want %q", tt.args, out, tt.want)
+			t.Errorf("Jolcat %v output = %q; want %q", tt.args, out, tt.want)
 		}
 	}
 }
 
 // TestServeNoAuthSSHExec runs a no-auth-ssh server with a forced
-// command and connects with "tailcat ssh", requesting a different
+// command and connects with "Jolcat ssh", requesting a different
 // command: the forced one runs instead, sees the requested one in
 // SSH_ORIGINAL_COMMAND, and gets the client's stdin.
 func TestServeNoAuthSSHExec(t *testing.T) {
@@ -97,10 +97,10 @@ func TestServeNoAuthSSHExec(t *testing.T) {
 	client.Stdin = strings.NewReader("stdin line\n")
 	out, err := client.CombinedOutput()
 	if err != nil {
-		t.Fatalf("tailcat ssh: %v\n%s", err, out)
+		t.Fatalf("Jolcat ssh: %v\n%s", err, out)
 	}
 	if got, want := string(out), "stdin line\ncmd=echo hi\n"; got != want {
-		t.Errorf("tailcat ssh output = %q; want %q", got, want)
+		t.Errorf("Jolcat ssh output = %q; want %q", got, want)
 	}
 }
 
